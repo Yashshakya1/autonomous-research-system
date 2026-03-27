@@ -1,0 +1,93 @@
+====================================================================
+      🚀 AUTONOMOUS MULTI-AGENT RESEARCH SYSTEM - FULL DETAILS 🚀
+====================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------
+This project is an advanced, fully autonomous AI research assistant. 
+Instead of acting like a traditional chatbot (where you ask a question 
+and get one response), this system simulates an entire "Research Team." 
+Given a single topic, it creates a plan, searches the live internet, 
+downloads academic papers, analyzes the data, writes a draft, reviews 
+its own draft for quality, and finally publishes a professional PDF 
+and an MP3 audio podcast.
+
+
+2. THE PROBLEM IT SOLVES
+--------------------------------------------------------------------
+Conducting deep research normally takes hours or days. 
+- Information Overload: You have to manually search Google and read long academic papers.
+- Synthesis: It's difficult to connect findings from 10 different sources into one coherent report.
+- Quality Control: Humans easily introduce bias or poor structure.
+This project automates 100% of this workflow, completing 5 hours of work in about 30 seconds.
+
+
+3. THE TECH STACK
+--------------------------------------------------------------------
+* Backend: Python, FastAPI (for the web server and REST API).
+* AI Brain: Groq Cloud API running `llama-3.1-8b-instant`. (Extremely fast, free, and smart).
+* Orchestration: LangGraph (used to connect multiple agents in a loop/graph).
+* Web Search: Tavily API (optimized for AI agents).
+* Academic Search: arXiv API (fetches real scientific papers).
+* Memory: ChromaDB (Vector Database used to store all downloaded text so agents can read it).
+* File Generation: ReportLab (generates beautiful, styled PDFs).
+* Audio Generation: gTTS (Google Text-to-Speech to synthesize mp3 podcasts).
+* Frontend UI: HTML5, CSS3 (Glassmorphism design, animations), JavaScript (Vanilla, Fetch API).
+* Graph Visualization: Vis.js (Draws the interactive Mind-Map in the UI).
+
+
+4. THE AGENT ARCHITECTURE (LANGGRAPH)
+--------------------------------------------------------------------
+The project uses a State Graph. Data flows from one specialized agent to the next:
+
+1. [Query Planner Agent]: 
+   - Input: The user's broad topic (e.g., "AI in Medicine").
+   - Output: 5 highly specific, focused sub-questions to ensure deep coverage.
+
+2. [Researcher Agent]:
+   - Input: The 5 sub-questions.
+   - Action: It runs concurrent searches on Tavily (Web) and arXiv (Papers).
+   - Output: It saves all the raw text to ChromaDB (Memory).
+
+3. [Analyzer Agent]:
+   - Action: Reads the massive dump of raw text from ChromaDB.
+   - Output: Extracts only the key findings, trends, gaps, and contradictions.
+
+4. [Writer Agent]:
+   - Action: Takes the analyzed bullet points.
+   - Output: Drafts a highly professional, academic report with an Introduction, Literature Review, Methodology, Results, and Conclusion.
+
+5. [Reviewer Agent (The Critic)]:
+   - Action: Reads the Writer's draft and grades it strictly out of 10.
+   - Logic: If the score is < 7, it sends feedback to the Writer and forces a REWRITE (creating a loop). If the score is >= 7, it approves it.
+
+6. [Refiner Agent]:
+   - Action: Takes the approved draft, fixes any citations, and ensures a perfect academic tone.
+
+7. [Multimedia Generator]:
+   - Action: Uses `ReportLab` to structure the final text into a styled `.pdf` file. It also extracts the first 1500 characters and uses `gTTS` to generate an `.mp3` audio podcast.
+
+
+5. THE USER INTERFACE (FRONTEND)
+--------------------------------------------------------------------
+The UI is designed to feel incredibly premium and responsive:
+- Glassmorphism Design: Translucent panels over animated, floating gradient blobs.
+- Live Loading Steps: The UI informs the user exactly which agent is currently working.
+- Interactive Mind-Map: Once done, it draws a 3D expanding node graph showing how the main topic connects to the specific sub-queries exploring the web.
+- Audio Player: Directly embedded in the success banner to instantly listen to the AI podcast.
+
+
+6. HOW TO RUN THE PROJECT
+--------------------------------------------------------------------
+1. Ensure your `.env` file contains your API keys:
+   `TAVILY_API_KEY="your-key-here"`
+   `GROQ_API_KEY="your-key-here"`
+
+2. Make sure dependencies are installed:
+   `pip install fastapi uvicorn langchain-groq langgraph tavily-python chromadb python-dotenv arxiv reportlab gTTS`
+
+3. Start the server (from the inside the Code directory):
+   `uvicorn server:app --reload --port 8000`
+
+4. Open your browser and go to:
+   http://127.0.0.1:8000

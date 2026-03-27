@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous AI Research Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Include Markdown to HTML parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    
+    <!-- Background Animated Blobs -->
+    <div class="bg-blob blob1"></div>
+    <div class="bg-blob blob2"></div>
+    <div class="bg-blob blob3"></div>
+
+    <main class="glass-container">
+        
+        <header>
+            <div class="header-badge">AI Powered</div>
+            <h1>Autonomous <span class="gradient-text">Research System</span></h1>
+            <p class="subtitle">Enter a topic, and an army of AI agents will investigate, compile, review, and synthesize a publication-ready report.</p>
+        </header>
+
+        <section class="search-section">
+            <form id="research-form">
+                <div class="input-wrapper">
+                    <input type="text" id="topic-input" placeholder="e.g., The Impact of Quantum Computing on Cryptography..." autocomplete="off">
+                    <button type="submit" id="submit-btn">
+                        <span>Research</span>
+                        <svg viewBox="0 0 24 24" fill="none" class="arrow-icon">
+                            <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Loading View -->
+        <section id="loading-state" class="state-panel hidden">
+            <div class="spinner-ring"></div>
+            <h3 id="loading-title">Initializing Agents...</h3>
+            <p id="loading-desc">Setting up Groq LLaMA-3 planner, researcher, analyzer, and writer.</p>
+            
+            <div class="agent-steps">
+                <div class="step active" id="step-planner">1. Planning Sub-Queries</div>
+                <div class="step" id="step-research">2. Web & ArXiv Deep Search</div>
+                <div class="step" id="step-analyze">3. Synthesizing Information</div>
+                <div class="step" id="step-write">4. Drafting & Reviewing Loops</div>
+                <div class="step" id="step-pdf">5. Generating Final PDF Report</div>
+            </div>
+        </section>
+
+        <!-- Results View -->
+        <section id="results-state" class="state-panel hidden">
+            <div class="success-banner">
+                <svg viewBox="0 0 24 24" fill="none" class="success-icon">
+                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="banner-text">
+                    <h3>Research Complete</h3>
+                    <p>Scored <strong id="res-score">0</strong>/10 across <strong id="res-loops">0</strong> iterations.</p>
+                </div>
+                <a href="#" id="pdf-download-btn" class="download-btn" target="_blank" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download PDF
+                </a>
+                
+                <div id="audio-player-container" class="hidden" style="margin-left: 15px;">
+                    <audio id="audio-player" controls>
+                        <source src="" type="audio/mpeg">
+                    </audio>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <div class="mind-map-box glass-panel" style="grid-column: 1 / -1;">
+                    <h4>Research Brain-Map</h4>
+                    <div id="mind-map" style="height: 350px; width: 100%; border-radius: 12px; background: rgba(0,0,0,0.3);"></div>
+                </div>
+
+                <div class="queries-box glass-panel">
+                    <h4>Explored Angles</h4>
+                    <div id="sub-queries-list" class="tags-container">
+                        <!-- tags go here -->
+                    </div>
+                </div>
+
+                <div class="report-box glass-panel">
+                    <h4>Executive Summary</h4>
+                    <div id="report-content" class="markdown-body">
+                        <!-- Markdown Report -->
+                    </div>
+                </div>
+            </div>
+            
+            <button id="reset-btn" class="secondary-btn">New Research Topic</button>
+        </section>
+
+        <!-- Error View -->
+        <section id="error-state" class="state-panel hidden">
+            <div class="error-banner">
+                <h3>System Error</h3>
+                <p id="error-msg">Something went wrong contacting the agents.</p>
+                <button id="retry-btn" class="secondary-btn mt-3">Try Again</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
