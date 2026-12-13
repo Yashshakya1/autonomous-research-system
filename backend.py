@@ -62,11 +62,20 @@ tavily = TavilyClient(api_key=TAVILY_API_KEY)
 
 def web_search(query: str) -> str:
     query = query[:400]
-    results = tavily.search(query=query, max_results=5)
-    output = ""
-    for r in results.get("results", []):
-        output += f"Title: {r['title']}\nURL: {r['url']}\nContent: {r['content'][:300]}\n\n"
-    return output
+    try:
+        results = tavily.search(query=query, max_results=5)
+        output = ""
+        for r in results.get("results", []):
+            title = r.get("title", "Untitled")
+            url = r.get("url", "")
+            content = (r.get("content") or "")[:300]
+            output += f"Title: {title}\nURL: {url}\nContent: {content}\n\n"
+        return output or "No web search results found."
+    except Exception as e:
+        print("Web search failed:", e)
+        return "Web search unavailable for this query."
+
+arxiv_client = arxiv.Client()
 
 def arxiv_search(query: str) -> str:
     query = query[:300]
@@ -76,9 +85,12 @@ def arxiv_search(query: str) -> str:
         sort_by=arxiv.SortCriterion.Relevance
     )
     output = ""
-    for paper in search.results():
-        output += f"Title: {paper.title}\nAuthors: {', '.join(str(a) for a in paper.authors[:3])}\nSummary: {paper.summary[:300]}\nURL: {paper.entry_id}\n\n"
-    return output
+    try:
+        for paper in arxiv_client.results(search):
+            output += f"Title: {paper.title}\nAuthors: {', '.join(str(a) for a in paper.authors[:3])}\nSummary: {paper.summary[:300]}\nURL: {paper.entry_id}\n\n"
+    except Exception as e:
+        print("arXiv search failed:", e)
+    return output or "No arXiv papers retrieved."
 
 chroma_client = chromadb.Client()
 try:
