@@ -1,6 +1,7 @@
 import os
 import json as json_lib
 import re
+import time
 import datetime
 from typing import TypedDict, List
 from dotenv import load_dotenv
@@ -20,15 +21,42 @@ from gtts import gTTS
 load_dotenv(override=True)
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+_fallback_env = os.getenv("GROQ_FALLBACK_MODELS", "openai/gpt-oss-120b")
 
-llama = ChatGroq(
-    model_name="llama-3.1-8b-instant",
-    api_key=GROQ_API_KEY,
-    temperature=0.7
-)
+MODEL_CANDIDATES = list(dict.fromkeys(
+    m.strip() for m in [GROQ_MODEL, *_fallback_env.split(",")] if m.strip()
+))
+
+_clients = {
+    model_name: ChatGroq(
+        model_name=model_name,
+        api_key=GROQ_API_KEY,
+        temperature=0.7,
+    )
+    for model_name in MODEL_CANDIDATES
+}
+llama = _clients[MODEL_CANDIDATES[0]]
+
 
 def llm(prompt: str) -> str:
-    return llama.invoke(prompt).content
+    """Invoke the configured Groq model with rate-limit retries and fallback models."""
+    last_error = None
+    for model_name in MODEL_CANDIDATES:
+        client = _clients[model_name]
+        for attempt in range(3):
+            try:
+                return client.invoke(prompt).content
+            except Exception as err:
+                last_error = err
+                err_str = str(err).lower()
+                is_rate_limit = "429" in err_str or "rate_limit" in err_str or "rate limit" in err_str
+                if is_rate_limit and attempt < 2:
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                # Move to the next fallback model on model_not_found or exhausted retries
+                break
+    raise last_error
 
 tavily = TavilyClient(api_key=TAVILY_API_KEY)
 
